@@ -52,3 +52,16 @@ Scan the QR code with Expo Go, or press `i` / `a` to open a simulator or emulato
 | Category screen | Unknown ID |
 |---|---|
 | <img src="docs/screenshots/a3-category.png" width="260" alt="Category screen"> | <img src="docs/screenshots/a3-not-found.png" width="260" alt="Category not found"> |
+
+### Assignment 4: products and a reusable card
+
+- Typed `Product` data in `src/data/products.ts`; `categoryId` links each product to a category
+- `ProductCard` shows image, name (two lines at most), pack size, price in ₹ and an ADD button,
+  and reports taps through a typed `onAdd` callback
+- The category screen shows only its own products using `filter`, rendered with `ScrollView` and
+  `map`
+- ADD shows a "cart coming soon" alert naming the product. There is no cart state
+
+| Category products | ADD alert |
+|---|---|
+| <img src="docs/screenshots/a4-products.png" width="260" alt="Snack products"> | <img src="docs/screenshots/a4-alert.png" width="260" alt="Cart coming soon alert"> |

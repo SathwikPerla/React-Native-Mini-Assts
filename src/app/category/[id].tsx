@@ -1,8 +1,10 @@
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import ProductCard from '@/components/ProductCard';
 import { categories } from '@/data/categories';
+import { products, type Product } from '@/data/products';
 
 export default function CategoryScreen() {
   const router = useRouter();
@@ -10,6 +12,12 @@ export default function CategoryScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   // find returns the first match, or undefined for an unknown id.
   const category = categories.find((item) => item.id === id);
+  // filter returns every match, as a new array.
+  const categoryProducts = products.filter((product) => product.categoryId === id);
+
+  const handleAdd = (product: Product) => {
+    Alert.alert('Cart coming soon', `${product.name} will be addable once the cart is ready.`);
+  };
 
   return (
     // The Stack header already covers the top edge.
@@ -17,10 +25,14 @@ export default function CategoryScreen() {
       <Stack.Screen options={{ title: category?.name ?? 'Category' }} />
 
       {category ? (
-        <View>
+        <ScrollView contentContainerStyle={styles.content}>
           <Text style={styles.heading}>{category.name}</Text>
-          <Text style={styles.message}>Products coming next.</Text>
-        </View>
+          <View style={styles.productGrid}>
+            {categoryProducts.map((product) => (
+              <ProductCard key={product.id} product={product} onAdd={handleAdd} />
+            ))}
+          </View>
+        </ScrollView>
       ) : (
         <View style={styles.notFound}>
           <Text style={styles.heading}>Category not found</Text>
@@ -40,18 +52,22 @@ export default function CategoryScreen() {
 const styles = StyleSheet.create({
   screen: {
     flex: 1,
-    padding: 16,
     backgroundColor: '#F8FAFC',
+  },
+  content: {
+    padding: 16,
   },
   heading: {
     fontSize: 24,
     fontWeight: '700',
     color: '#0F172A',
   },
-  message: {
-    marginTop: 8,
-    fontSize: 15,
-    color: '#475569',
+  productGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'space-between',
+    rowGap: 12,
+    marginTop: 16,
   },
   notFound: {
     flex: 1,
