@@ -26,3 +26,16 @@ Scan the QR code with Expo Go, or press `i` / `a` to open a simulator or emulato
 | Home | Typing in the search field |
 |---|---|
 | <img src="docs/screenshots/a1-home.png" width="260" alt="Home screen"> | <img src="docs/screenshots/a1-typing.png" width="260" alt="Search field with text"> |
+
+### Assignment 2: search and data-driven categories
+
+- Controlled search field (`searchQuery` with `useState`), a clear button that appears only when
+  there is text, and a "Searching for: …" preview for non-blank input (no filtering yet)
+- Typed `Category` data in `src/data/categories.ts` with six campus categories
+- Reusable `CategoryCard` with a typed `onPress` callback, shown in a three-column `flexWrap` grid
+  with `map` and stable keys
+- Tapping a category shows an alert with its name
+
+| Category grid | Search preview |
+|---|---|
+| <img src="docs/screenshots/a2-grid.png" width="260" alt="Category grid"> | <img src="docs/screenshots/a2-search.png" width="260" alt="Search preview and clear button"> |
