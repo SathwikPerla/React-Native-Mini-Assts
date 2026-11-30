@@ -39,3 +39,16 @@ Scan the QR code with Expo Go, or press `i` / `a` to open a simulator or emulato
 | Category grid | Search preview |
 |---|---|
 | <img src="docs/screenshots/a2-grid.png" width="260" alt="Category grid"> | <img src="docs/screenshots/a2-search.png" width="260" alt="Search preview and clear button"> |
+
+### Assignment 3: category navigation
+
+- Root `Stack` with a `(tabs)` group for Home and Explore (native tab bar)
+- One dynamic route, `src/app/category/[id].tsx`, for every category
+- Home uses `useRouter()` and pushes `{ pathname: '/category/[id]', params: { id } }`
+- The screen reads `id` with `useLocalSearchParams`, looks it up with `find`, and sets the header
+  title with `category?.name ?? 'Category'`
+- An unknown ID such as `/category/999` shows "Category not found" with a way back to Home
+
+| Category screen | Unknown ID |
+|---|---|
+| <img src="docs/screenshots/a3-category.png" width="260" alt="Category screen"> | <img src="docs/screenshots/a3-not-found.png" width="260" alt="Category not found"> |
