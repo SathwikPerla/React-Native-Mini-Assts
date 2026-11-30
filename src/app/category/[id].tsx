@@ -1,5 +1,5 @@
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
-import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Alert, FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import ProductCard from '@/components/ProductCard';
@@ -25,14 +25,29 @@ export default function CategoryScreen() {
       <Stack.Screen options={{ title: category?.name ?? 'Category' }} />
 
       {category ? (
-        <ScrollView contentContainerStyle={styles.content}>
-          <Text style={styles.heading}>{category.name}</Text>
-          <View style={styles.productGrid}>
-            {categoryProducts.map((product) => (
-              <ProductCard key={product.id} product={product} onAdd={handleAdd} />
-            ))}
-          </View>
-        </ScrollView>
+        <FlatList
+          data={categoryProducts}
+          // A stable, unique key for each item.
+          keyExtractor={(item) => item.id}
+          numColumns={2}
+          // Styles each row of two cards.
+          columnWrapperStyle={styles.row}
+          contentContainerStyle={styles.content}
+          ListHeaderComponent={
+            <View style={styles.header}>
+              <Text style={styles.heading}>{category.name}</Text>
+              <Text style={styles.message}>{categoryProducts.length} products</Text>
+            </View>
+          }
+          // Shown only when data is an empty array.
+          ListEmptyComponent={
+            <Text style={styles.message}>
+              No products in {category.name} yet. Check back later.
+            </Text>
+          }
+          // renderItem receives an object; item is one Product.
+          renderItem={({ item }) => <ProductCard product={item} onAdd={handleAdd} />}
+        />
       ) : (
         <View style={styles.notFound}>
           <Text style={styles.heading}>Category not found</Text>
@@ -62,12 +77,17 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     color: '#0F172A',
   },
-  productGrid: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
+  header: {
+    marginBottom: 16,
+  },
+  message: {
+    marginTop: 8,
+    fontSize: 15,
+    color: '#475569',
+  },
+  row: {
     justifyContent: 'space-between',
-    rowGap: 12,
-    marginTop: 16,
+    marginBottom: 12,
   },
   notFound: {
     flex: 1,

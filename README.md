@@ -65,3 +65,88 @@ Scan the QR code with Expo Go, or press `i` / `a` to open a simulator or emulato
 | Category products | ADD alert |
 |---|---|
 | <img src="docs/screenshots/a4-products.png" width="260" alt="Snack products"> | <img src="docs/screenshots/a4-alert.png" width="260" alt="Cart coming soon alert"> |
+
+### Assignment 5: product list
+
+- `FlatList` with `data`, `renderItem`, `keyExtractor`, `numColumns={2}` and `columnWrapperStyle`
+- `ListHeaderComponent` with the category name and product count
+- `ListEmptyComponent` for a valid category with no products (open Lab Supplies)
+- An unknown category ID shows a different "Category not found" view
+
+| Two-column product list | Empty category |
+|---|---|
+| <img src="docs/screenshots/a5-products.png" width="260" alt="Product list"> | <img src="docs/screenshots/a5-empty.png" width="260" alt="Empty category"> |
+
+## Navigation flow
+
+```text
+Root Stack (src/app/_layout.tsx)
+├─ (tabs): native tab bar
+│   ├─ Home (/)
+│   │    └─ categories.map → CategoryCard onPress
+│   │         └─ router.push({ pathname: '/category/[id]', params: { id } })
+│   └─ Explore (/explore)
+└─ category/[id]
+     └─ useLocalSearchParams → id → categories.find
+          ├─ no match → "Category not found" → Back to Home
+          └─ match → products.filter → FlatList (2 columns)
+                       ├─ no products → empty message
+                       └─ ProductCard → ADD → "Cart coming soon" alert
+```
+
+## Folder tree
+
+```text
+src/
+  app/
+    _layout.tsx          root Stack
+    (tabs)/
+      _layout.tsx        Home and Explore tabs
+      index.tsx          Home
+      explore.tsx        Explore
+    category/
+      [id].tsx           one screen for every category
+  components/
+    CategoryCard.tsx
+    ProductCard.tsx
+  data/
+    categories.ts
+    products.ts
+```
+
+## TypeScript models
+
+```ts
+type Category = { id: string; name: string; image: string };
+
+type Product = {
+  id: string;
+  categoryId: string; // refers to Category.id
+  name: string;
+  price: number;      // ₹ is added in the UI
+  quantity: string;   // pack size, not a cart count
+  image: string;
+};
+
+type CategoryCardProps = { category: Category; onPress: (category: Category) => void };
+type ProductCardProps = { product: Product; onAdd: (product: Product) => void };
+```
+
+## Test scenarios
+
+| # | Do this | Expected |
+|---|---|---|
+| 1 | Open the app | Header, search field and six category cards |
+| 2 | Type `lamp` in search | Clear button and "Searching for: lamp"; categories stay unfiltered |
+| 3 | Type only spaces | Clear button shows, no preview |
+| 4 | Tap the clear button | Field, preview and button reset |
+| 5 | Tap a category | Its screen opens with the matching title |
+| 6 | Press Back | Home returns with the search text kept |
+| 7 | Open Stationery, Snacks, Study Gear, Bottles & Flasks, Room Essentials | Only that category's products, two per row |
+| 8 | Tap ADD | Alert naming that product |
+| 9 | Open Lab Supplies | "0 products" and the empty message |
+| 10 | Open `/category/999` | "Category not found" and a Back to Home button |
+| 11 | Switch Home / Explore tabs | Both screens open |
+
+To open a route directly in the iOS simulator with Expo Go, open the app first, then run
+`xcrun simctl openurl booted "exp://127.0.0.1:8081/--/category/999"`.
