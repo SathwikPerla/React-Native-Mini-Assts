@@ -98,6 +98,23 @@ Scan the QR code with Expo Go, or press `i` / `a` to open a simulator or emulato
 |---|---|
 | <img src="docs/screenshots/a6-test-1.png" width="400" alt="Valid insert returning id, stock 0, is_available true"> | <img src="docs/screenshots/a6-test-6.png" width="400" alt="Row counts 0 and 0"> |
 
+### Assignment 7: seed data and SQL queries
+
+- [`database/seed.sql`](database/seed.sql) adds the six original campus categories and 16
+  products. Products find their category by name, never by a typed ID, and re-running adds nothing
+- One product, *Sticky Notes Pack*, was added by hand in Table Editor
+- The catalogue has 17 products: Stationery 4, Snacks 3, Study Gear 3, Bottles & Flasks 3,
+  Room Essentials 4, Lab Supplies 0 (kept empty for the app's empty state)
+- [`database/queries.sql`](database/queries.sql) covers listing, filtering by category,
+  `ILIKE` search, price filter and sort, `JOIN`, count per category with `LEFT JOIN`, and a
+  targeted image `UPDATE … RETURNING`
+- Results: [`docs/evidence/a7-seed-and-queries.md`](docs/evidence/a7-seed-and-queries.md)
+- The app is unchanged and still uses the local arrays
+
+| Products per category | Targeted update changes one row |
+|---|---|
+| <img src="docs/screenshots/a7-count-per-category.png" width="400" alt="Count per category"> | <img src="docs/screenshots/a7-targeted-update.png" width="400" alt="Update returning one row"> |
+
 ## Navigation flow
 
 ```text
