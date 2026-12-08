@@ -77,6 +77,27 @@ Scan the QR code with Expo Go, or press `i` / `a` to open a simulator or emulato
 |---|---|
 | <img src="docs/screenshots/a5-products.png" width="260" alt="Product list"> | <img src="docs/screenshots/a5-empty.png" width="260" alt="Empty category"> |
 
+### Assignment 6: Supabase database schema
+
+- My own Supabase project with two tables, created by [`database/schema.sql`](database/schema.sql)
+- `category`: generated `id` (primary key), unique `name`, `image`, `created_at`
+- `products`: generated `id`, `name`, `category_id`, `quantity` (pack size, text),
+  `price` (`numeric(10,2)`, must be ≥ 0), `image`, `stock` (default 0, ≥ 0),
+  `is_available` (default true), `created_at`
+- **One-to-many:** one category has many products; each product has exactly one category.
+  `products.category_id` is a foreign key to `category.id`, so a product cannot point to a
+  category that does not exist, and a category that still has products cannot be deleted
+  (`ON DELETE RESTRICT`)
+- RLS is on for both tables with no policies yet, so client roles can read and write nothing.
+  Read access comes in A8
+- Constraint tests: [`database/schema-tests.sql`](database/schema-tests.sql), results in
+  [`docs/evidence/a6-schema-tests.md`](docs/evidence/a6-schema-tests.md)
+- The app is unchanged and still uses the local arrays
+
+| Valid insert gets a generated ID | Nothing kept after the tests |
+|---|---|
+| <img src="docs/screenshots/a6-test-1.png" width="400" alt="Valid insert returning id, stock 0, is_available true"> | <img src="docs/screenshots/a6-test-6.png" width="400" alt="Row counts 0 and 0"> |
+
 ## Navigation flow
 
 ```text

@@ -30,7 +30,8 @@ yarn-error.*
 .DS_Store
 *.pem
 
-# local env files
+# local env files (real keys live only here; .env.example is committed with empty values)
+.env
 .env*.local
 
 # typescript
