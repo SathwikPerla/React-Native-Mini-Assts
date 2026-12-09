@@ -115,6 +115,27 @@ Scan the QR code with Expo Go, or press `i` / `a` to open a simulator or emulato
 |---|---|
 | <img src="docs/screenshots/a7-count-per-category.png" width="400" alt="Count per category"> | <img src="docs/screenshots/a7-targeted-update.png" width="400" alt="Update returning one row"> |
 
+### Assignment 8: read-only Data API
+
+- [`database/permissions.sql`](database/permissions.sql) gives `anon` and `authenticated`
+  SELECT only on `category` and `products`, keeps RLS on, and adds two read policies: all
+  categories, and products where `is_available = true`. There are no write policies
+- Checked with [`database/permissions-verify.sql`](database/permissions-verify.sql): read
+  true, insert/update/delete false for both roles
+- Tested with only the publishable key: four GETs return 200 with the real data, while a
+  guest PATCH and POST are denied with 401 (`42501 permission denied`) and the price stays
+  unchanged. Switching a product's `is_available` off hides it from public reads
+- **Security model:** exposure decides which tables the API can reach, grants decide which
+  operations a role may try, and RLS decides which rows it sees. The publishable key is
+  public by design; the secret key and database password never go in the app
+- Details: [`docs/evidence/a8-api-tests.md`](docs/evidence/a8-api-tests.md). Postman
+  collection (empty variables): [`docs/postman/`](docs/postman/)
+- The app is unchanged and still uses the local arrays
+
+| Client roles can only read | Guest PATCH denied in Postman |
+|---|---|
+| <img src="docs/screenshots/a8-privileges.png" width="400" alt="Privilege check"> | <img src="docs/screenshots/a8-postman-patch.png" width="400" alt="Postman PATCH returns 401"> |
+
 ## Navigation flow
 
 ```text
