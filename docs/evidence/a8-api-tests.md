@@ -12,6 +12,9 @@ which has empty variables.
 - Privileges ([`permissions-verify.sql`](../../database/permissions-verify.sql) V3,
   [screenshot](../screenshots/a8-privileges.png)): `anon` and `authenticated` both have
   `can_read` true and `can_insert`, `can_update`, `can_delete` false on both tables
+- RLS and policies (V4, [screenshot](../screenshots/a8-rls-policies.png)): `rowsecurity` true
+  for both tables; exactly one policy each, both `SELECT` for `{anon,authenticated}`, with
+  `true` on category and `(is_available = true)` on products. No write policies
 
 ## Reads (all HTTP 200)
 

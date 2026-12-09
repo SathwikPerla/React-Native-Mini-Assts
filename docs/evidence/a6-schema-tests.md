@@ -21,4 +21,7 @@ also dry-run on a local PostgreSQL 16 database, with the same four rejections.
 Note: test 1 returned id 5, not 1. Identity values used inside a rolled-back transaction are
 not reused, so seed data must never assume category IDs start at 1.
 
+RLS being on for both tables was later confirmed on the project with a screenshot, in
+[A8 V4](../screenshots/a8-rls-policies.png).
+
 No keys, passwords or connection strings appear in this file or in the screenshots.

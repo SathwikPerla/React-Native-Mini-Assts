@@ -18,3 +18,10 @@ SELECT role_name, table_name,
 FROM (VALUES ('anon'), ('authenticated')) AS r(role_name)
 CROSS JOIN (VALUES ('public.category'), ('public.products')) AS t(table_name)
 ORDER BY role_name, table_name;
+
+-- V4. RLS status and policies in one result (one screenshot covers both).
+-- Expect 2 rows: rowsecurity true, one SELECT policy each for {anon,authenticated}.
+SELECT t.tablename, t.rowsecurity, p.policyname, p.cmd, p.roles, p.qual
+FROM pg_tables t LEFT JOIN pg_policies p
+  ON p.schemaname = t.schemaname AND p.tablename = t.tablename
+WHERE t.schemaname = 'public' AND t.tablename IN ('category', 'products');
