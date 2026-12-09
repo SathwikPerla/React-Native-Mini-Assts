@@ -1,6 +1,6 @@
 export type Product = {
   id: string;
-  // Links the product to a Category id.
+  // Links the product to a Category id (database id as a string).
   categoryId: string;
   name: string;
   // A plain number; the ₹ sign is added by the UI.
@@ -10,12 +10,13 @@ export type Product = {
   image: string;
 };
 
-// Lab Supplies (category '6') has no products yet, on purpose.
+// TEMPORARY (A9): local products until A10. categoryId values match the database ids.
+// Lab Supplies (category '11') has no products yet, on purpose.
 export const products: Product[] = [
   // Stationery
   {
     id: 'p1',
-    categoryId: '1',
+    categoryId: '6',
     name: 'Ruled Notebook',
     price: 85,
     quantity: '200 pages',
@@ -23,7 +24,7 @@ export const products: Product[] = [
   },
   {
     id: 'p2',
-    categoryId: '1',
+    categoryId: '6',
     name: 'Smooth Gel Pen',
     price: 25,
     quantity: '1 pen',
@@ -31,7 +32,7 @@ export const products: Product[] = [
   },
   {
     id: 'p3',
-    categoryId: '1',
+    categoryId: '6',
     name: 'Metal Body Ball Pen',
     price: 120,
     quantity: '1 pen',
@@ -40,7 +41,7 @@ export const products: Product[] = [
   // Snacks
   {
     id: 'p4',
-    categoryId: '2',
+    categoryId: '7',
     name: 'Roasted Almonds',
     price: 180,
     quantity: '200 g',
@@ -48,7 +49,7 @@ export const products: Product[] = [
   },
   {
     id: 'p5',
-    categoryId: '2',
+    categoryId: '7',
     name: 'Choco Nut Bars',
     price: 150,
     quantity: '3 bars',
@@ -56,7 +57,7 @@ export const products: Product[] = [
   },
   {
     id: 'p6',
-    categoryId: '2',
+    categoryId: '7',
     name: 'Masala Noodles Bowl',
     price: 56,
     quantity: '1 serving',
@@ -65,7 +66,7 @@ export const products: Product[] = [
   // Study Gear
   {
     id: 'p7',
-    categoryId: '3',
+    categoryId: '8',
     name: '12-Digit Desk Calculator',
     price: 450,
     quantity: '1 unit',
@@ -73,7 +74,7 @@ export const products: Product[] = [
   },
   {
     id: 'p8',
-    categoryId: '3',
+    categoryId: '8',
     name: 'Hanging Study Light',
     price: 799,
     quantity: '1 unit',
@@ -81,7 +82,7 @@ export const products: Product[] = [
   },
   {
     id: 'p9',
-    categoryId: '3',
+    categoryId: '8',
     name: 'Wireless Mouse',
     price: 549,
     quantity: '1 unit',
@@ -90,7 +91,7 @@ export const products: Product[] = [
   // Bottles & Flasks
   {
     id: 'p10',
-    categoryId: '4',
+    categoryId: '9',
     name: 'Wood Finish Steel Bottle',
     price: 599,
     quantity: '750 ml',
@@ -98,7 +99,7 @@ export const products: Product[] = [
   },
   {
     id: 'p11',
-    categoryId: '4',
+    categoryId: '9',
     name: 'Pastel Steel Bottle',
     price: 349,
     quantity: '600 ml',
@@ -107,7 +108,7 @@ export const products: Product[] = [
   // Room Essentials
   {
     id: 'p13',
-    categoryId: '5',
+    categoryId: '10',
     name: 'Laundry Basket',
     price: 299,
     quantity: '35 L',
@@ -115,7 +116,7 @@ export const products: Product[] = [
   },
   {
     id: 'p14',
-    categoryId: '5',
+    categoryId: '10',
     name: 'Wooden Bedside Shelf',
     price: 1199,
     quantity: '1 unit',
@@ -123,7 +124,7 @@ export const products: Product[] = [
   },
   {
     id: 'p15',
-    categoryId: '5',
+    categoryId: '10',
     name: 'Canvas Tote Bag',
     price: 249,
     quantity: '1 bag',
@@ -131,7 +132,7 @@ export const products: Product[] = [
   },
   {
     id: 'p12',
-    categoryId: '5',
+    categoryId: '10',
     name: 'Ceramic Coffee Mug',
     price: 199,
     quantity: '300 ml',

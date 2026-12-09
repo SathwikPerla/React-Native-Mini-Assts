@@ -3,6 +3,7 @@ import { Alert, FlatList, Pressable, StyleSheet, Text, View } from 'react-native
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import ProductCard from '@/components/ProductCard';
+// TEMPORARY (A9): still local data, with ids aligned to the database. Moves to Supabase in A10.
 import { categories } from '@/data/categories';
 import { products, type Product } from '@/data/products';
 

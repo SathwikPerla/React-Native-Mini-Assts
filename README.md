@@ -136,6 +136,27 @@ Scan the QR code with Expo Go, or press `i` / `a` to open a simulator or emulato
 |---|---|
 | <img src="docs/screenshots/a8-privileges.png" width="400" alt="Privilege check"> | <img src="docs/screenshots/a8-postman-patch.png" width="400" alt="Postman PATCH returns 401"> |
 
+### Assignment 9: live categories on Home
+
+- Added `@supabase/supabase-js` (installed with `npx expo install`); no other libraries
+- [`utils/supabase.ts`](utils/supabase.ts) creates the client from `EXPO_PUBLIC_SUPABASE_URL`
+  and `EXPO_PUBLIC_SUPABASE_KEY` (publishable key only). If either is missing it returns
+  `null`, and Home shows a readable message instead of crashing. Session storage is off
+  because there is no sign-in
+- [`.env.example`](.env.example) has empty values; the real `.env` is git-ignored
+- `Category` moved to [`src/types/category.ts`](src/types/category.ts)
+- Home fetches `id,name,image` once per mount with `useEffect`, converts ids to strings for
+  routing, ignores a response that arrives after unmount, and shows loading, error and empty
+  states. The `CategoryCard` grid, search preview, clear button, tabs and navigation are unchanged
+- **Known limitation (until A10):** the category screen still uses the local product arrays.
+  Their ids were changed to match the real database ids (6–11) so navigation from live
+  categories still lands on the right products
+- Test results: [`docs/evidence/a9-live-categories.md`](docs/evidence/a9-live-categories.md)
+
+| Category renamed in Supabase, no code change | Missing configuration |
+|---|---|
+| <img src="docs/screenshots/a9-renamed.png" width="260" alt="Lab & Science from the database"> | <img src="docs/screenshots/a9-missing-config.png" width="260" alt="Supabase is not configured message"> |
+
 ## Navigation flow
 
 ```text

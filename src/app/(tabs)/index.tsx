@@ -1,10 +1,19 @@
 import { useRouter } from 'expo-router';
-import { useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { useEffect, useState } from 'react';
+import {
+  ActivityIndicator,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+} from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import CategoryCard from '@/components/CategoryCard';
-import { categories, type Category } from '@/data/categories';
+import type { Category } from '@/types/category';
+import { missingConfigMessage, supabase } from '../../../utils/supabase';
 
 export default function HomeScreen() {
   const router = useRouter();
@@ -12,6 +21,39 @@ export default function HomeScreen() {
   // State holds what is typed; the TextInput reads it back (a controlled input).
   const [searchQuery, setSearchQuery] = useState('');
   const trimmedQuery = searchQuery.trim();
+
+  // Categories now come from Supabase, not a local array.
+  const [categories, setCategories] = useState<Category[]>([]);
+  // Missing configuration is known before the first render, so it starts as the error.
+  const [loading, setLoading] = useState(supabase !== null);
+  const [error, setError] = useState(supabase ? '' : missingConfigMessage);
+
+  // Runs once when Home mounts (empty dependency array).
+  useEffect(() => {
+    if (!supabase) return;
+
+    // If Home unmounts before the request finishes, ignore the late response.
+    let active = true;
+
+    supabase
+      .from('category')
+      .select('id,name,image')
+      .order('id')
+      .then(({ data, error: requestError }) => {
+        if (!active) return;
+        if (requestError) {
+          setError(`Could not load categories: ${requestError.message}`);
+        } else {
+          // Database ids are numbers; routes need strings.
+          setCategories((data ?? []).map((row) => ({ ...row, id: String(row.id) })));
+        }
+        setLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const handleCategoryPress = (category: Category) => {
     // push keeps Home underneath, so Back returns here.
@@ -63,12 +105,23 @@ export default function HomeScreen() {
           room essentials.
         </Text>
 
-        <View style={styles.categoryGrid}>
-          {categories.map((category) => (
-            // A stable id as the key lets React track each card.
-            <CategoryCard key={category.id} category={category} onPress={handleCategoryPress} />
-          ))}
-        </View>
+        {loading ? (
+          <View style={styles.status}>
+            <ActivityIndicator color="#3730A3" />
+            <Text style={styles.statusText}>Loading categories…</Text>
+          </View>
+        ) : error ? (
+          <Text style={[styles.status, styles.errorText]}>{error}</Text>
+        ) : categories.length === 0 ? (
+          <Text style={[styles.status, styles.statusText]}>No categories available yet.</Text>
+        ) : (
+          <View style={styles.categoryGrid}>
+            {categories.map((category) => (
+              // A stable id as the key lets React track each card.
+              <CategoryCard key={category.id} category={category} onPress={handleCategoryPress} />
+            ))}
+          </View>
+        )}
       </ScrollView>
     </SafeAreaView>
   );
@@ -153,6 +206,22 @@ const styles = StyleSheet.create({
     fontSize: 15,
     lineHeight: 22,
     color: '#475569',
+  },
+  status: {
+    marginTop: 24,
+    alignItems: 'center',
+  },
+  statusText: {
+    marginTop: 8,
+    fontSize: 15,
+    color: '#475569',
+    textAlign: 'center',
+  },
+  errorText: {
+    fontSize: 15,
+    lineHeight: 22,
+    color: '#B91C1C',
+    textAlign: 'center',
   },
   categoryGrid: {
     flexDirection: 'row',
