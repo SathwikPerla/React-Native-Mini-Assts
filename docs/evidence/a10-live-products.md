@@ -16,8 +16,18 @@ with deep links (`xcrun simctl openurl booted "exp://127.0.0.1:8081/--/category/
 | 8 | Live update | In Table Editor: Choco Nut Bars 150 → 140, and a new *Trail Mix Pack* added to Snacks. Reopened Snacks: 4 products, ₹140 and the new product ([screenshot](../screenshots/a10-live-update.png)). Both test edits were undone afterwards |
 | 9 | Switching categories | Opened 6 → 7 → 9 → 10 → 11 → 999 in a row. Each screen showed only its own data, and the Back label named the previous category |
 
-Not tested by hand in this run, because the headless simulator cannot tap: the ADD alert, the
-Back button, search typing and tab switching. The ADD handler and alert text did not change
-since A4.
+## Interactions on Android (Pixel 6 emulator, Expo Go)
+
+The iOS simulator above could not be tapped, so these were driven on the Android emulator
+with `adb shell input` (tap, text, Back key). Android loaded the same live data.
+
+| # | Do this | Result |
+|---|---|---|
+| 10 | Type `lamp` in search | Clear button and "Searching for: lamp"; categories unchanged ([screenshot](../screenshots/a10-android-search.png)) |
+| 11 | Tap the clear button | Field, preview and button reset |
+| 12 | Type only spaces | Clear button shows, no preview |
+| 13 | Tap Study Gear, then the system Back | Study Gear's 3 products; Back returns Home with "lamp" still in search ([screenshot](../screenshots/a10-android-back-search-kept.png)) |
+| 14 | Open Snacks and tap ADD on Masala Noodles Bowl | Alert "Cart coming soon: Masala Noodles Bowl will be addable once the cart is ready." ([screenshot](../screenshots/a10-android-add-alert.png)) |
+| 15 | Tap Explore, then Home | Both tabs open |
 
 Known limitation: product images are third-party URLs and need a network connection.

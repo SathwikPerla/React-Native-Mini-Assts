@@ -44,7 +44,7 @@ UPDATE grant but no UPDATE policy, PostgREST would answer 200 with `[]`, which o
 
 ## Postman
 
-The same guest PATCH sent from Postman (collection variables filled locally, never exported)
+The same guest PATCH sent from Postman (collection variables filled in Postman; the copy in this repo has empty values)
 returned **401 Unauthorized** with `42501 permission denied for table products`
 ([screenshot](../screenshots/a8-postman-patch.png)). A GET afterwards still showed Ruled
 Notebook at ₹85.
