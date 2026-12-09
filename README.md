@@ -194,6 +194,15 @@ Built with Expo, React Native, TypeScript and Expo Router.
 |---|---|
 | <img src="docs/screenshots/a10-live-update.png" width="260" alt="Snacks with new product and changed price"> | <img src="docs/screenshots/a10-odd-grid.png" width="260" alt="Three snacks, last card half width"> |
 
+## Demo videos
+
+Recorded on the Android emulator (Pixel 6, Expo Go) against my Supabase project:
+
+- [A9: live categories](docs/demo/a9-live-categories.mp4) (32 s), recorded from the
+  `assignment-9` tag: live Home, search preview and clear, a category, Back, tabs, unknown id
+- [A10: live products](docs/demo/a10-live-products.mp4) (43 s): Stationery, the odd-count
+  Snacks grid, the ADD alert, empty Lab Supplies, unknown id, Back to Home
+
 ## Architecture
 
 ```text
