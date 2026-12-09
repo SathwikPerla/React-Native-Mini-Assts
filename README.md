@@ -7,12 +7,27 @@ Built with Expo, React Native, TypeScript and Expo Router.
 
 ## Run it
 
-```bash
-npm install
-npx expo start
-```
+1. Set up the backend in your own Supabase project. Run these in the SQL Editor, in order:
+   [`database/schema.sql`](database/schema.sql), [`database/seed.sql`](database/seed.sql),
+   then [`database/permissions.sql`](database/permissions.sql). In Data API settings, expose
+   `category` and `products`.
+2. Copy `.env.example` to `.env` and fill in Project Settings → API Keys:
 
-Scan the QR code with Expo Go, or press `i` / `a` to open a simulator or emulator.
+   ```env
+   EXPO_PUBLIC_SUPABASE_URL=https://<your-project-ref>.supabase.co
+   EXPO_PUBLIC_SUPABASE_KEY=<publishable key, sb_publishable_...>
+   ```
+
+   Use the publishable key only. `.env` is git-ignored.
+3. Start the app:
+
+   ```bash
+   npm install
+   npx expo start
+   ```
+
+   Scan the QR code with Expo Go, or press `i` / `a` for a simulator or emulator. After
+   changing `.env`, restart with `npx expo start --clear`.
 
 ## Milestones
 
@@ -157,41 +172,105 @@ Scan the QR code with Expo Go, or press `i` / `a` to open a simulator or emulato
 |---|---|
 | <img src="docs/screenshots/a9-renamed.png" width="260" alt="Lab & Science from the database"> | <img src="docs/screenshots/a9-missing-config.png" width="260" alt="Supabase is not configured message"> |
 
-## Navigation flow
+### Assignment 10: live product catalogue
+
+- `Product` moved to [`src/types/product.ts`](src/types/product.ts) and uses `category_id`
+  (was `categoryId`)
+- [`category/[id].tsx`](src/app/category/[id].tsx) runs two Supabase queries together with
+  `Promise.all`: the category by id (`maybeSingle`) and its products filtered on the server
+  (`eq('category_id', id)`). It fetches again whenever the route id changes
+- Each result is stored with the id it belongs to, so an old category never shows while a new
+  one loads, and late responses are ignored after the id changes or the screen closes
+- Loading, request error, "Category not found" (unknown or non-numeric id) and an empty
+  category are four separate screens
+- ids become strings and `price` becomes a number. Product images come from the database
+- Odd product counts get one empty layout cell, so the last card keeps half width. It is
+  never a product, and the count shows real products only
+- `src/data/` is deleted: every category and product now comes from Supabase
+- ADD still shows only a "Cart coming soon" alert, with no cart state
+- Test results: [`docs/evidence/a10-live-products.md`](docs/evidence/a10-live-products.md)
+
+| Database change shows in the app | Odd count keeps equal card widths |
+|---|---|
+| <img src="docs/screenshots/a10-live-update.png" width="260" alt="Snacks with new product and changed price"> | <img src="docs/screenshots/a10-odd-grid.png" width="260" alt="Three snacks, last card half width"> |
+
+## Architecture
+
+```text
+Expo app (React Native)
+  └─ utils/supabase.ts  createClient(EXPO_PUBLIC_SUPABASE_URL, EXPO_PUBLIC_SUPABASE_KEY)
+       └─ HTTPS Data API (PostgREST), runs as role anon
+            └─ grants: SELECT only  →  RLS policies  →  PostgreSQL tables
+```
 
 ```text
 Root Stack (src/app/_layout.tsx)
 ├─ (tabs): native tab bar
 │   ├─ Home (/)
-│   │    └─ categories.map → CategoryCard onPress
-│   │         └─ router.push({ pathname: '/category/[id]', params: { id } })
+│   │    └─ useEffect → from('category').select('id,name,image')
+│   │         ├─ loading / error / empty message
+│   │         └─ CategoryCard → router.push('/category/[id]', { id })
 │   └─ Explore (/explore)
 └─ category/[id]
-     └─ useLocalSearchParams → id → categories.find
-          ├─ no match → "Category not found" → Back to Home
-          └─ match → products.filter → FlatList (2 columns)
-                       ├─ no products → empty message
-                       └─ ProductCard → ADD → "Cart coming soon" alert
+     └─ useEffect([id]) → Promise.all
+          ├─ from('category') … eq('id', id).maybeSingle()
+          └─ from('products') … eq('category_id', id)
+               ├─ loading / request error
+               ├─ no category → "Category not found" → Back to Home
+               └─ FlatList (2 columns, layout cell for odd counts)
+                    ├─ no products → empty message
+                    └─ ProductCard → ADD → "Cart coming soon" alert
 ```
+
+## Schema
+
+```text
+category                          products
+  id          bigint PK (identity)  id           bigint PK (identity)
+  name        text, unique          category_id  bigint FK → category.id
+  image       text                               (ON DELETE RESTRICT)
+  created_at  timestamptz           name, quantity, image  text
+                                    price        numeric(10,2) ≥ 0
+          1 ───────────────< many   stock        integer ≥ 0, default 0
+                                    is_available boolean, default true
+                                    created_at   timestamptz
+```
+
+## Security model
+
+| Layer | Setting |
+|---|---|
+| Key in the app | Publishable key only. It is public by design and only identifies the project |
+| Exposure | Only `category` and `products` are reachable through the Data API |
+| Grants | `anon` and `authenticated` have SELECT only, with no INSERT, UPDATE or DELETE |
+| RLS | On for both tables. All categories are readable; products only where `is_available = true` |
+| Never in the app or repo | Secret / service_role key, database password, `.env` |
 
 ## Folder tree
 
 ```text
+database/
+  schema.sql  schema-tests.sql  seed.sql  queries.sql  permissions.sql  permissions-verify.sql
+docs/
+  evidence/       test results for A6–A10
+  postman/        collection with empty variables
+  screenshots/
+utils/
+  supabase.ts     the Supabase client
 src/
   app/
-    _layout.tsx          root Stack
-    (tabs)/
-      _layout.tsx        Home and Explore tabs
-      index.tsx          Home
-      explore.tsx        Explore
-    category/
-      [id].tsx           one screen for every category
+    _layout.tsx           root Stack
+    (tabs)/_layout.tsx    Home and Explore tabs
+    (tabs)/index.tsx      Home
+    (tabs)/explore.tsx    Explore
+    category/[id].tsx     one screen for every category
   components/
     CategoryCard.tsx
     ProductCard.tsx
-  data/
-    categories.ts
-    products.ts
+  types/
+    category.ts
+    product.ts
+.env.example
 ```
 
 ## TypeScript models
@@ -201,11 +280,11 @@ type Category = { id: string; name: string; image: string };
 
 type Product = {
   id: string;
-  categoryId: string; // refers to Category.id
   name: string;
-  price: number;      // ₹ is added in the UI
-  quantity: string;   // pack size, not a cart count
   image: string;
+  category_id: string; // refers to Category.id
+  quantity: string;    // pack size, not a cart count
+  price: number;       // ₹ is added in the UI
 };
 
 type CategoryCardProps = { category: Category; onPress: (category: Category) => void };
@@ -216,17 +295,23 @@ type ProductCardProps = { product: Product; onAdd: (product: Product) => void };
 
 | # | Do this | Expected |
 |---|---|---|
-| 1 | Open the app | Header, search field and six category cards |
+| 1 | Open the app | Header, search field and six categories loaded from Supabase |
 | 2 | Type `lamp` in search | Clear button and "Searching for: lamp"; categories stay unfiltered |
-| 3 | Type only spaces | Clear button shows, no preview |
-| 4 | Tap the clear button | Field, preview and button reset |
-| 5 | Tap a category | Its screen opens with the matching title |
-| 6 | Press Back | Home returns with the search text kept |
-| 7 | Open Stationery, Snacks, Study Gear, Bottles & Flasks, Room Essentials | Only that category's products, two per row |
-| 8 | Tap ADD | Alert naming that product |
-| 9 | Open Lab Supplies | "0 products" and the empty message |
-| 10 | Open `/category/999` | "Category not found" and a Back to Home button |
-| 11 | Switch Home / Explore tabs | Both screens open |
+| 3 | Tap the clear button | Field, preview and button reset |
+| 4 | Open Stationery or Room Essentials | 4 products, two per row |
+| 5 | Open Snacks, Study Gear or Bottles & Flasks | 3 products; the last card stays half width |
+| 6 | Open Lab Supplies | "0 products" and the empty message |
+| 7 | Open `/category/999` or `/category/abc` | "Category not found" and Back to Home |
+| 8 | Tap ADD | "Cart coming soon" alert naming that product |
+| 9 | Change a product in Supabase, reopen its category | The change shows without a code edit |
+| 10 | Start with an invalid key | A request error message, not "not found" or empty |
+| 11 | Start with `.env` values empty | "Supabase is not configured…" message, no crash |
+| 12 | Switch Home / Explore tabs; press Back | Both tabs open; Back returns to the previous screen |
 
-To open a route directly in the iOS simulator with Expo Go, open the app first, then run
+Open a route directly in the iOS simulator with Expo Go:
 `xcrun simctl openurl booted "exp://127.0.0.1:8081/--/category/999"`.
+
+**Known limitations:** product images are external URLs (Unsplash and placehold.co). They need a
+network connection, and a third-party host can change or remove an image; owned storage is a
+later topic. Two products use placehold.co PNG placeholders until real photos are available.
+Search is still only a preview and does not filter.

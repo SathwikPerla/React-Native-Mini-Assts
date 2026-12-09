@@ -1,6 +1,6 @@
 import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 
-import type { Product } from '@/data/products';
+import type { Product } from '@/types/product';
 
 type ProductCardProps = {
   product: Product;
@@ -32,9 +32,9 @@ export default function ProductCard({ product, onAdd }: ProductCardProps) {
 }
 
 const styles = StyleSheet.create({
-  // Two cards fit in one row.
+  // Fills its grid cell; the screen decides the column width.
   card: {
-    width: '48%',
+    flex: 1,
     padding: 10,
     borderWidth: 1,
     borderColor: '#E2E8F0',
