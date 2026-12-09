@@ -6,7 +6,10 @@ Run from the terminal with curl. The same requests are in
 [`docs/postman/campusstore.postman_collection.json`](../postman/campusstore.postman_collection.json),
 which has empty variables.
 
-## Setup checks (SQL Editor)
+## Setup checks
+
+- Data API is enabled (Integrations → Data API, [screenshot](../screenshots/a8-data-api-enabled.png)),
+  with API URL `<URL>/rest/v1/`
 
 - [`database/permissions.sql`](../../database/permissions.sql) ran with "Success. No rows returned"
 - Privileges ([`permissions-verify.sql`](../../database/permissions-verify.sql) V3,
