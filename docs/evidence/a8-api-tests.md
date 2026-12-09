@@ -10,6 +10,9 @@ which has empty variables.
 
 - Data API is enabled (Integrations → Data API, [screenshot](../screenshots/a8-data-api-enabled.png)),
   with API URL `<URL>/rest/v1/`
+- Data API settings ([screenshot](../screenshots/a8-data-api-settings.png)): `public` is an
+  exposed schema, and **Automatically expose new tables is off**, so a future table is not
+  reachable until it is exposed and granted on purpose
 
 - [`database/permissions.sql`](../../database/permissions.sql) ran with "Success. No rows returned"
 - Privileges ([`permissions-verify.sql`](../../database/permissions-verify.sql) V3,

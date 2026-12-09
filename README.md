@@ -241,7 +241,7 @@ category                          products
 | Layer | Setting |
 |---|---|
 | Key in the app | Publishable key only. It is public by design and only identifies the project |
-| Exposure | Only `category` and `products` are reachable through the Data API |
+| Exposure | Data API on, `public` schema exposed, automatic exposure of new tables off. `category` and `products` are the only tables in `public` |
 | Grants | `anon` and `authenticated` have SELECT only, with no INSERT, UPDATE or DELETE |
 | RLS | On for both tables. All categories are readable; products only where `is_available = true` |
 | Never in the app or repo | Secret / service_role key, database password, `.env` |
